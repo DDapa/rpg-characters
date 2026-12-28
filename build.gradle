@@ -24,8 +24,13 @@ minecraft {
         server { args '--nogui' }
     }
 }
-repositories {}
-dependencies { minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}" }
+repositories {
+    maven { url = 'https://jitpack.io' }
+}
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    implementation fg.deobf("com.github.DDapa:rpg-api:4196501c7435bdd7e6ce0b5ed7daaedec9410fb1")
+}
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 jar {
     manifest { attributes(['Specification-Title': mod_id, 'Specification-Vendor': 'DDapa', 'Specification-Version': '1', 'Implementation-Title': project.name, 'Implementation-Version': project.jar.archiveVersion, 'Implementation-Vendor': 'DDapa']) }
