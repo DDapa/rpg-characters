@@ -1,64 +1,55 @@
 package dev.ddapa.rpg.characters.network;
 
+import dev.ddapa.rpg.api.RpgApi;
+import dev.ddapa.rpg.api.RpgServices;
+import dev.ddapa.rpg.api.auth.AuthenticationService;
+import dev.ddapa.rpg.api.character.CharacterCreationResult;
+import dev.ddapa.rpg.api.character.CharacterData;
 import net.minecraft.network.chat.TextComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.fml.ModList;
 
-import java.lang.reflect.Method;
 import java.util.Optional;
-import java.util.UUID;
 
 public final class CharacterServerHandler {
     private CharacterServerHandler() {}
 
     public static void handle(ServerPlayer player, CreateCharacterC2S message) {
-        if (player == null) return;
-        if (!ModList.get().isLoaded("rpgauth") || !ModList.get().isLoaded("rpg_core")) {
-            tell(player, "Не найдены обязательные модули RPG Auth или RPG Core.");
+        if (player == null || message == null) return;
+
+        AuthenticationService auth = RpgServices.getAuthenticationService().orElse(null);
+        if (auth == null || !auth.isAuthenticated(player.getUUID())) {
+            tell(player, "Сначала необходимо авторизоваться в RPG-аккаунте.");
             return;
         }
 
-        try {
-            Class<?> authEvents = Class.forName("dev.ddapa.rpg.auth.server.AuthEvents");
-            Method authenticatedMethod = authEvents.getMethod("isAuthenticated", ServerPlayer.class);
-            if (!Boolean.TRUE.equals(authenticatedMethod.invoke(null, player))) {
-                tell(player, "Сначала необходимо авторизоваться в RPG-аккаунте.");
-                return;
-            }
+        RpgApi characterApi = RpgServices.getCharacterApi().orElse(null);
+        if (characterApi == null) {
+            tell(player, "Сервис персонажей RPG Core пока недоступен.");
+            return;
+        }
 
-            Class<?> classType = Class.forName("dev.ddapa.rpg.core.character.CharacterClass");
-            Method byId = classType.getMethod("byId", String.class);
-            Object selectedClass;
-            try {
-                selectedClass = byId.invoke(null, message.getClassId());
-            } catch (java.lang.reflect.InvocationTargetException ex) {
-                tell(player, "Неизвестный класс персонажа.");
-                return;
-            }
+        CharacterCreationResult result = characterApi.createCharacter(player, message.getClassId());
+        if (result == CharacterCreationResult.ALREADY_EXISTS) {
+            tell(player, "У тебя уже есть персонаж. Повторное создание запрещено.");
+            return;
+        }
+        if (result == CharacterCreationResult.INVALID_CLASS) {
+            tell(player, "Неизвестный класс персонажа.");
+            return;
+        }
+        if (result != CharacterCreationResult.CREATED) {
+            tell(player, "Не удалось создать персонажа. Попробуй ещё раз.");
+            return;
+        }
 
-            Class<?> dataType = Class.forName("dev.ddapa.rpg.core.data.RpgWorldData");
-            Object data = dataType.getMethod("get", net.minecraft.server.MinecraftServer.class)
-                    .invoke(null, player.getServer());
-            Method getCharacter = dataType.getMethod("getCharacter", UUID.class);
-            Optional<?> existing = (Optional<?>) getCharacter.invoke(data, player.getUUID());
-            if (existing.isPresent()) {
-                tell(player, "У тебя уже есть персонаж. Повторное создание запрещено.");
-                return;
-            }
-
-            Method createCharacter = dataType.getMethod("createCharacter", UUID.class, classType);
-            boolean created = Boolean.TRUE.equals(createCharacter.invoke(data, player.getUUID(), selectedClass));
-            if (!created) {
-                tell(player, "Не удалось создать персонажа: персонаж уже существует.");
-                return;
-            }
-
-            String className = (String) classType.getMethod("getDisplayName").invoke(selectedClass);
-            tell(player, "Персонаж " + player.getGameProfile().getName()
-                    + " создан! Класс: " + className + ".");
-        } catch (ReflectiveOperationException ex) {
-            tell(player, "Ошибка связи модулей RPG. Проверь совместимость версий RPG Auth и RPG Core.");
-            ex.printStackTrace();
+        Optional<CharacterData> created = characterApi.getCharacter(player);
+        if (created.isPresent()) {
+            CharacterData data = created.get();
+            CharacterNetwork.sendCharacterState(player, true,
+                    player.getGameProfile().getName(), data.getClassName());
+            tell(player, "Персонаж создан! Класс: " + data.getClassName() + ".");
+        } else {
+            tell(player, "Персонаж создан, но не удалось обновить его отображение. Перезайди на сервер.");
         }
     }
 
