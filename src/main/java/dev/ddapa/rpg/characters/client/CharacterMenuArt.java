@@ -15,11 +15,20 @@ public final class CharacterMenuArt {
     public static void register(){
         if(ready)return;
         Minecraft m=Minecraft.getInstance();
-        m.getTextureManager().register(WORLD,new DynamicTexture(world()));
-        m.getTextureManager().register(WARRIOR,new DynamicTexture(hero(0)));
-        m.getTextureManager().register(ARCHER,new DynamicTexture(hero(1)));
-        m.getTextureManager().register(PRIEST,new DynamicTexture(hero(2)));
+        m.getTextureManager().register(WORLD,texture(world()));
+        m.getTextureManager().register(WARRIOR,texture(hero(0)));
+        m.getTextureManager().register(ARCHER,texture(hero(1)));
+        m.getTextureManager().register(PRIEST,texture(hero(2)));
         ready=true;
+    }
+    private static DynamicTexture texture(BufferedImage image){
+        net.minecraft.client.renderer.texture.DynamicTexture texture;
+        NativeImage pixels=new NativeImage(NativeImage.Format.RGBA,image.getWidth(),image.getHeight(),false);
+        for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth();x++){
+            int argb=image.getRGB(x,y);
+            pixels.setPixelRGBA(x,y,NativeImage.combine((argb>>16)&255,(argb>>8)&255,argb&255,(argb>>>24)&255));
+        }
+        return new DynamicTexture(pixels);
     }
     private static BufferedImage img(int w,int h){return new BufferedImage(w,h,BufferedImage.TYPE_INT_ARGB);}
     private static BufferedImage world(){
