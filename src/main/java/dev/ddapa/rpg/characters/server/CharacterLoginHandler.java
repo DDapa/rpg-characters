@@ -36,8 +36,8 @@ public final class CharacterLoginHandler {
             CharacterNetwork.sendCharacterState(player, true,
                     player.getGameProfile().getName(), className);
         } catch (ReflectiveOperationException ex) {
-            player.sendSystemMessage(new net.minecraft.network.chat.TextComponent(
-                    "Не удалось загрузить RPG-персонажа. Подробности в консоли сервера."));
+            player.sendMessage(new net.minecraft.network.chat.TextComponent(
+                    "Не удалось загрузить RPG-персонажа. Подробности в консоли сервера."), player.getUUID());
             ex.printStackTrace();
         }
     }
