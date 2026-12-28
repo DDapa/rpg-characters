@@ -26,7 +26,9 @@ public final class CharacterNetwork {
                 OpenCharacterScreenS2C::encode, OpenCharacterScreenS2C::new,
                 (message, context) -> {
                     context.get().enqueueWork(() ->
-                            dev.ddapa.rpg.characters.client.CharacterCreationScreen.open());
+                            net.minecraftforge.fml.DistExecutor.unsafeRunWhenOn(
+                                    net.minecraftforge.api.distmarker.Dist.CLIENT,
+                                    () -> () -> dev.ddapa.rpg.characters.client.CharacterCreationScreen.open()));
                     context.get().setPacketHandled(true);
                 });
     }
