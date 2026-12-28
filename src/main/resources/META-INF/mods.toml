@@ -1,0 +1,38 @@
+modLoader="javafml"
+loaderVersion="[40,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="rpg_characters"
+version="${file.jarVersion}"
+displayName="RPG Characters"
+authors="DDapa"
+description='''Character creation and class selection for the modular RPG system.'''
+
+[[dependencies.rpg_characters]]
+modId="forge"
+mandatory=true
+versionRange="[40.3.12,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.rpg_characters]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.18.2,1.19)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.rpg_characters]]
+modId="rpg_core"
+mandatory=true
+versionRange="[0.1.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.rpg_characters]]
+modId="rpgauth"
+mandatory=true
+versionRange="[0.1.0,)"
+ordering="AFTER"
+side="BOTH"
