@@ -24,6 +24,13 @@ ordering="NONE"
 side="BOTH"
 
 [[dependencies.rpg_characters]]
+modId="rpg_api"
+mandatory=true
+versionRange="[1.0.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.rpg_characters]]
 modId="rpg_core"
 mandatory=true
 versionRange="[0.1.0,)"
