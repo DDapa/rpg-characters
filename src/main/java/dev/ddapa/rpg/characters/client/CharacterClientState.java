@@ -14,8 +14,8 @@ public final class CharacterClientState {
         }
         minecraft.setScreen(null);
         if (minecraft.player != null) {
-            minecraft.player.displayClientMessage(new TextComponent(
-                    "Персонаж " + characterName + " загружен. Класс: " + className + "."), false);
+            minecraft.player.sendMessage(new TextComponent(
+                    "Персонаж " + characterName + " загружен. Класс: " + className + "."), minecraft.player.getUUID());
         }
     }
 }
