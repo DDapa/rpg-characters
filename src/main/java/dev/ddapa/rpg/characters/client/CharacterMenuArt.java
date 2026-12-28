@@ -1,5 +1,6 @@
 package dev.ddapa.rpg.characters.client;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -22,7 +23,6 @@ public final class CharacterMenuArt {
         ready=true;
     }
     private static DynamicTexture texture(BufferedImage image){
-        net.minecraft.client.renderer.texture.DynamicTexture texture;
         NativeImage pixels=new NativeImage(NativeImage.Format.RGBA,image.getWidth(),image.getHeight(),false);
         for(int y=0;y<image.getHeight();y++)for(int x=0;x<image.getWidth();x++){
             int argb=image.getRGB(x,y);
