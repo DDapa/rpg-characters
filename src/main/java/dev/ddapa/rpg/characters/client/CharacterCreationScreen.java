@@ -60,13 +60,11 @@ public final class CharacterCreationScreen extends Screen {
     }
 
     public static void open() {
-        CharacterMenuArt.register();
         Minecraft.getInstance().setScreen(new CharacterCreationScreen());
     }
 
     @Override
     protected void init() {
-        CharacterMenuArt.register();
         selectedClass = 0;
     }
 
@@ -82,17 +80,14 @@ public final class CharacterCreationScreen extends Screen {
         pose.translate(left, top, 0.0F);
         pose.scale(scale, scale, 1.0F);
 
-        if (hasTexture(MENU_BASE)) {
-            drawTexture(pose, MENU_BASE, 0, 0, ART_WIDTH, ART_HEIGHT, ART_WIDTH, ART_HEIGHT);
-            drawClassCards(pose);
-            drawSelectedCharacter(pose);
-            drawClassDescription(pose);
-            drawCreateButtonLabel(pose);
-        } else {
-            // Temporary fallback keeps the screen usable until the approved PNG pack
-            // is copied into this mod's resources folder.
-            renderFallback(pose);
-        }
+        // These textures are bundled in this mod JAR. Draw them directly instead of
+        // checking ResourceManager.hasResource(), which incorrectly selected the
+        // generated placeholder screen on some Forge resource-manager states.
+        drawTexture(pose, MENU_BASE, 0, 0, ART_WIDTH, ART_HEIGHT, ART_WIDTH, ART_HEIGHT);
+        drawClassCards(pose);
+        drawSelectedCharacter(pose);
+        drawClassDescription(pose);
+        drawCreateButtonLabel(pose);
 
         pose.popPose();
         super.render(pose, mouseX, mouseY, partialTick);
@@ -102,9 +97,7 @@ public final class CharacterCreationScreen extends Screen {
         int[] cardY = {245, 405, 550};
         for (int i = 0; i < CLASS_IDS.length; i++) {
             ResourceLocation card = selectedClass == i ? CARD_SELECTED[i] : CARD_NORMAL[i];
-            if (hasTexture(card)) {
-                drawTexture(pose, card, 112, cardY[i], 430, 145, 340, 145);
-            }
+            drawTexture(pose, card, 112, cardY[i], 340, 145, 340, 145);
             drawString(pose, font, CLASS_NAMES[i], 300, cardY[i] + 47, 0xFFFFE9B8);
             drawString(pose, font, CLASS_SUBTITLES[i], 300, cardY[i] + 78, 0xFFF2D7AD);
         }
@@ -112,12 +105,8 @@ public final class CharacterCreationScreen extends Screen {
 
     private void drawSelectedCharacter(PoseStack pose) {
         ResourceLocation preview = CHARACTER_PREVIEWS[selectedClass];
-        if (hasTexture(preview)) {
-            // The preview PNGs share a 420x520 canvas and are centered on the same pedestal.
-            drawTexture(pose, preview, 625, 390, 390, 483, 420, 520);
-        } else {
-            drawTexture(pose, fallbackHero(selectedClass), 650, 400, 340, 430, 300, 360);
-        }
+        // The three preview PNGs share a 420x520 canvas and use identical dimensions.
+        drawTexture(pose, preview, 625, 390, 390, 483, 420, 520);
     }
 
     private void drawClassDescription(PoseStack pose) {
@@ -131,29 +120,6 @@ public final class CharacterCreationScreen extends Screen {
 
     private void drawCreateButtonLabel(PoseStack pose) {
         drawCenteredString(pose, font, "Создать персонажа", 578, 1137, 0xFF4A3025);
-    }
-
-    private void renderFallback(PoseStack pose) {
-        // The fallback is only for missing-resource development builds.
-        drawTexture(pose, CharacterMenuArt.WORLD, 0, 0, ART_WIDTH, ART_HEIGHT, 1024, 576);
-        drawCenteredString(pose, font, "Создание персонажа", ART_WIDTH / 2, 70, 0xFFFFFFFF);
-        for (int i = 0; i < CLASS_IDS.length; i++) {
-            int y = 245 + i * 160;
-            drawString(pose, font, CLASS_NAMES[i], 150, y + 40, 0xFFFFFFFF);
-            drawString(pose, font, CLASS_SUBTITLES[i], 150, y + 70, 0xFFFFFFFF);
-        }
-        drawTexture(pose, fallbackHero(selectedClass), 650, 400, 340, 430, 300, 360);
-        drawClassDescription(pose);
-        drawCreateButtonLabel(pose);
-    }
-
-    private ResourceLocation fallbackHero(int index) {
-        return index == 0 ? CharacterMenuArt.WARRIOR
-                : index == 1 ? CharacterMenuArt.ARCHER : CharacterMenuArt.PRIEST;
-    }
-
-    private boolean hasTexture(ResourceLocation location) {
-        return Minecraft.getInstance().getResourceManager().hasResource(location);
     }
 
     private void drawTexture(PoseStack pose, ResourceLocation location,
