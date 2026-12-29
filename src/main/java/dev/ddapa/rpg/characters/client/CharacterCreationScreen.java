@@ -1,6 +1,5 @@
 package dev.ddapa.rpg.characters.client;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ddapa.rpg.characters.network.CharacterNetwork;
 import dev.ddapa.rpg.characters.network.CreateCharacterC2S;
@@ -124,7 +123,7 @@ public final class CharacterCreationScreen extends Screen {
 
     private void drawTexture(PoseStack pose, ResourceLocation location,
                              int x, int y, int width, int height, int textureWidth, int textureHeight) {
-        RenderSystem.setShaderTexture(0, location);
+        Minecraft.getInstance().getTextureManager().bind(location);
         blit(pose, x, y, width, height, 0, 0,
                 textureWidth, textureHeight, textureWidth, textureHeight);
     }
