@@ -100,10 +100,10 @@ public final class CharacterCreationScreen extends Screen {
         int[] cardY = {245, 405, 555};
         for (int i = 0; i < CLASS_IDS.length; i++) {
             ResourceLocation card = selectedClass == i ? CARD_SELECTED[i] : CARD_NORMAL[i];
-            // Stretch the 340x145 card art to fill the 430x145 slots in menu_base.
-            drawTexture(pose, card, 120, cardY[i], 430, 145, 340, 145);
-            drawString(pose, font, CLASS_NAMES[i], 305, cardY[i] + 48, 0xFFFFE9B8);
-            drawString(pose, font, CLASS_SUBTITLES[i], 305, cardY[i] + 78, 0xFFF2D7AD);
+            // Keep the source artwork's native 340x145 proportions; never stretch it.
+            drawTexture(pose, card, 120, cardY[i], 340, 145, 340, 145);
+            drawScaledString(pose, CLASS_NAMES[i], 292, cardY[i] + 43, 1.45F, 0xFFFFE9B8);
+            drawScaledString(pose, CLASS_SUBTITLES[i], 292, cardY[i] + 76, 1.25F, 0xFFF2D7AD);
         }
     }
 
@@ -118,13 +118,26 @@ public final class CharacterCreationScreen extends Screen {
         int x = 150;
         int y = 775;
         for (int line = 0; line < DESCRIPTIONS[selectedClass].length; line++) {
-            drawString(pose, font, DESCRIPTIONS[selectedClass][line],
-                    x, y + line * 34, 0xFF493326);
+            drawScaledString(pose, DESCRIPTIONS[selectedClass][line],
+                    x, y + line * 48, 1.45F, 0xFF493326);
         }
     }
 
     private void drawCreateButtonLabel(PoseStack pose) {
-        drawCenteredString(pose, font, "Создать персонажа", 578, 1137, 0xFF4A3025);
+        pose.pushPose();
+        pose.translate(578.0F, 1143.0F, 0.0F);
+        pose.scale(1.45F, 1.45F, 1.0F);
+        drawCenteredString(pose, font, "Создать персонажа", 0, 0, 0xFF4A3025);
+        pose.popPose();
+    }
+
+    private void drawScaledString(PoseStack pose, String text, int x, int y,
+                                  float textScale, int color) {
+        pose.pushPose();
+        pose.translate(x, y, 0.0F);
+        pose.scale(textScale, textScale, 1.0F);
+        drawString(pose, font, text, 0, 0, color);
+        pose.popPose();
     }
 
     private void drawTexture(PoseStack pose, ResourceLocation location,
