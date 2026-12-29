@@ -71,8 +71,11 @@ public final class CharacterCreationScreen extends Screen {
     @Override
     public void render(PoseStack pose, int mouseX, int mouseY, float partialTick) {
         // Keep the 3D world visible around the compact, centered menu.
-        scale = Math.min((width - 32.0F) / ART_WIDTH, (height - 24.0F) / ART_HEIGHT);
-        scale = Math.max(0.35F, scale);
+        // Fit the complete artwork into the available viewport. Do not enforce a
+        // minimum scale: that can push the menu outside short or narrow windows.
+        float availableWidth = Math.max(1.0F, width - 48.0F);
+        float availableHeight = Math.max(1.0F, height - 48.0F);
+        scale = Math.min(availableWidth / ART_WIDTH, availableHeight / ART_HEIGHT);
         left = (width - ART_WIDTH * scale) / 2.0F;
         top = (height - ART_HEIGHT * scale) / 2.0F;
 
@@ -94,19 +97,21 @@ public final class CharacterCreationScreen extends Screen {
     }
 
     private void drawClassCards(PoseStack pose) {
-        int[] cardY = {245, 405, 550};
+        int[] cardY = {245, 405, 555};
         for (int i = 0; i < CLASS_IDS.length; i++) {
             ResourceLocation card = selectedClass == i ? CARD_SELECTED[i] : CARD_NORMAL[i];
-            drawTexture(pose, card, 112, cardY[i], 340, 145, 340, 145);
-            drawString(pose, font, CLASS_NAMES[i], 300, cardY[i] + 47, 0xFFFFE9B8);
-            drawString(pose, font, CLASS_SUBTITLES[i], 300, cardY[i] + 78, 0xFFF2D7AD);
+            // Stretch the 340x145 card art to fill the 430x145 slots in menu_base.
+            drawTexture(pose, card, 120, cardY[i], 430, 145, 340, 145);
+            drawString(pose, font, CLASS_NAMES[i], 305, cardY[i] + 48, 0xFFFFE9B8);
+            drawString(pose, font, CLASS_SUBTITLES[i], 305, cardY[i] + 78, 0xFFF2D7AD);
         }
     }
 
     private void drawSelectedCharacter(PoseStack pose) {
         ResourceLocation preview = CHARACTER_PREVIEWS[selectedClass];
-        // The three preview PNGs share a 420x520 canvas and use identical dimensions.
-        drawTexture(pose, preview, 625, 390, 390, 483, 420, 520);
+        // The preview PNGs contain transparent margins. Enlarge and lower the
+        // canvas so the character's feet sit on the stone pedestal in menu_base.
+        drawTexture(pose, preview, 590, 420, 480, 650, 420, 520);
     }
 
     private void drawClassDescription(PoseStack pose) {
@@ -138,9 +143,9 @@ public final class CharacterCreationScreen extends Screen {
         float x = (float) ((mouseX - left) / scale);
         float y = (float) ((mouseY - top) / scale);
 
-        int[] cardY = {245, 405, 550};
+        int[] cardY = {245, 405, 555};
         for (int i = 0; i < cardY.length; i++) {
-            if (x >= 105 && x <= 550 && y >= cardY[i] && y <= cardY[i] + 145) {
+            if (x >= 115 && x <= 555 && y >= cardY[i] && y <= cardY[i] + 145) {
                 selectedClass = i;
                 return true;
             }
